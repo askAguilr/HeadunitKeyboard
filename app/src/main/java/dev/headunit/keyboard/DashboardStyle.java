@@ -38,12 +38,14 @@ public final class DashboardStyle {
     }
 
     public static final int AMBER = 0xffffaf29;
+    static final float HIDE_SHADE = .14f;
     public final String name;
-    public final int tray, face, number, ink;
+    public final int tray, face, number, ink, hideFace;
     private static Typeface lettering;
 
     private DashboardStyle(String name, int tray, int face, int number, int ink) {
         this.name = name; this.tray = tray; this.face = face; this.number = number; this.ink = ink;
+        this.hideFace = androidx.core.graphics.ColorUtils.blendARGB(face, Color.BLACK, HIDE_SHADE);
     }
     public static SharedPreferences prefs(Context context) { return KtxKt.prefs(context); }
     public static int currentIndex(Context context) {

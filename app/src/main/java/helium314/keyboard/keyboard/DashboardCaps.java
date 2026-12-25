@@ -78,10 +78,11 @@ final class DashboardCaps {
         if (theme == DashboardStyle.RETRO_DRIVE && surface == null) surface = new RetroDriveKeySurface(accent, night);
         if (surface == null) c.scale(1 - .07f*touch, 1 - .07f*touch, cx, cy);
         paint.setStyle(Paint.Style.FILL);
-        paint.setColor(action ? accent : digit || padDecimal ? style.number : style.face);
+        boolean hideKey = code == KeyCode.IME_HIDE_UI;
+        paint.setColor(hideKey ? style.hideFace : action ? accent : digit || padDecimal ? style.number : style.face);
         if (surface != null) {
             surface.draw(c, cx, cy, faceWidth, faceHeight, digit || padDecimal, action, touch,
-                    code == KeyCode.SHIFT && board.mId.isAlphabetKeyboard(), board.mId.isAlphabetShifted());
+                    code == KeyCode.SHIFT && board.mId.isAlphabetKeyboard(), board.mId.isAlphabetShifted(), hideKey);
             cy += faceHeight * (.035f * touch - .024f);
         } else if (shape == KeycapShape.CIRCLE) {
             c.drawCircle(cx, cy, radius, paint);
@@ -91,7 +92,8 @@ final class DashboardCaps {
         }
         int ink = action ? DashboardStyle.contrast(accent) : style.ink;
         paint.setColor(ink);
-        boolean symbol = code == KeyCode.DELETE || (code == KeyCode.SHIFT && board.mId.isAlphabetKeyboard()) || code == KeyCode.IME_HIDE_UI;
+        boolean numericSpace = code == ' ' && board.mId.isNumberLayout();
+        boolean symbol = numericSpace || code == KeyCode.DELETE || (code == KeyCode.SHIFT && board.mId.isAlphabetKeyboard()) || hideKey;
         if (symbol) {
             c.translate(cx,cy);
             float scale = faceHeight * .020f;
@@ -100,10 +102,12 @@ final class DashboardCaps {
             paint.setStrokeCap(Paint.Cap.ROUND);
             paint.setStrokeJoin(Paint.Join.ROUND);
             paint.setStyle(Paint.Style.STROKE);
-            if (code == KeyCode.DELETE) {
+            if (numericSpace) {
+                line(c,-12,-3,-12,3,12,3,12,-3);
+            } else if (code == KeyCode.DELETE) {
                 line(c,-11,0,-5,-7.5f,10,-7.5f,10,7.5f,-5,7.5f,-11,0);
                 line(c,-1,-3,5,3); line(c,5,-3,-1,3);
-            } else if (code == KeyCode.IME_HIDE_UI) {
+            } else if (hideKey) {
                 line(c,-7,-3,0,4,7,-3);
             } else {
                 line(c,-8,0,0,-8,8,0,4,0,4,6,-4,6,-4,0,-8,0);
@@ -120,7 +124,7 @@ final class DashboardCaps {
                     case EditorInfo.IME_ACTION_SEND -> "Send";
                     case EditorInfo.IME_ACTION_DONE -> "Done";
                     case EditorInfo.IME_ACTION_PREVIOUS -> "Prev";
-                    default -> "â†µ";
+                    default -> "↵";
                 };
             }
             if (label != null) {

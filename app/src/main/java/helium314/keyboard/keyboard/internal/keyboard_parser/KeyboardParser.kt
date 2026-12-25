@@ -67,7 +67,15 @@ class KeyboardParser(private val params: KeyboardParams, private val context: Co
         val keysInRows = if (landscape && (params.mId.isAlphabetKeyboard && baseKeys.size == 3 || dashboardSymbols))
             dashboardRows(baseKeys)
         else createRows(baseKeys).also { rows ->
-            if (rows.isNotEmpty()) {
+            // Keep the three digit columns fixed. Hide shares the first row with minus,
+            // leaving two cells each for space, delete and the editor action.
+            if (layoutType == LayoutType.NUMBER && rows.size == 4 && rows.all { it.size == 4 }
+                && rows[0].last().mCode == '-'.code && rows[1].last().mCode == ' '.code
+                && rows[2].last().mCode == KeyCode.DELETE && rows[3].last().mCode == '\n'.code) {
+                rows.first().add(TextKeyData(label = "\u2304", code = KeyCode.IME_HIDE_UI).toKeyParams(params))
+                rows.forEach { row -> row.forEach { it.mWidth = 1f } }
+                for (i in 1..3) rows[i].last().mWidth = 2f
+            } else if (rows.isNotEmpty()) {
                 val last = rows.last()
                 last.forEach { it.mWidth *= .925f }
                 last.add(TextKeyData(label = "\u2304", code = KeyCode.IME_HIDE_UI, width = .075f).toKeyParams(params))

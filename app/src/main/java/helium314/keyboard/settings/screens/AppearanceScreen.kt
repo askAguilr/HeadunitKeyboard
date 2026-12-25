@@ -131,7 +131,7 @@ private fun PreviewCaps(style: DashboardStyle, accent: Int, hardware: Boolean) {
             val center = Offset(left + x*u + cellWidth/2, top + u*1.01f*(row+.5f))
             val radius = shape.radius(faceHeight)
             if (surface != null) surface.draw(drawContext.canvas.nativeCanvas, center.x, center.y,
-                faceWidth, faceHeight, round, label == "Done", 0f, label == "⇧", false)
+                faceWidth, faceHeight, round, label == "Done", 0f, label == "⇧", false, label == "⌄")
             else if (shape == KeycapShape.CIRCLE) drawCircle(Color(color), radius, center)
             else drawRoundRect(Color(color), center - Offset(faceWidth/2, faceHeight/2),
                 Size(faceWidth, faceHeight), CornerRadius(radius))
@@ -145,7 +145,7 @@ private fun PreviewCaps(style: DashboardStyle, accent: Int, hardware: Boolean) {
         }
         cap(0,10f,1.4f,"⌫",style.face); cap(1,9.5f,1.9f,"Done",accent)
         cap(2,0f,1f,"\u21e7",style.face)
-        cap(2,10f,1.4f,"⇧",style.face); cap(3,0f,1f,"⌄",style.face)
+        cap(2,10f,1.4f,"⇧",style.face); cap(3,0f,1f,"⌄",style.hideFace)
         cap(3,1f,1f,"?123",style.face)
         cap(3,2f,5.4f,"",style.face)
         "-;!?".forEachIndexed { i,ch -> cap(3,7.4f+i,1f,ch.toString(),style.face) }

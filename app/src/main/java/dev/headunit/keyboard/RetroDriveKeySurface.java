@@ -106,7 +106,7 @@ public final class RetroDriveKeySurface {
     }
 
     public void draw(Canvas c, float cx, float cy, float w, float h,
-                     boolean number, boolean action, float pressed, boolean shiftKey, boolean shiftLit) {
+                     boolean number, boolean action, float pressed, boolean shiftKey, boolean shiftLit, boolean hideKey) {
         if (h <= 0 || w <= 0) return;
         c.save();
         c.translate(cx, cy);
@@ -131,8 +131,8 @@ public final class RetroDriveKeySurface {
         paint.setShader(material.face);
         cap(c, -half + .020f, -.479f + travel, half - .020f, .429f + travel, number);
         paint.setShader(null);
-        if (pressed > 0) {
-            paint.setColor(Color.argb(Math.round(14 * pressed), 0, 0, 0));
+        if (pressed > 0 || hideKey) {
+            paint.setColor(Color.argb(Math.round(14 * pressed) + (hideKey ? Math.round(255 * DashboardStyle.HIDE_SHADE) : 0), 0, 0, 0));
             cap(c, -half + .009f, -.5f + travel, half - .009f, .436f + travel, number);
         }
         if (shiftKey) {
